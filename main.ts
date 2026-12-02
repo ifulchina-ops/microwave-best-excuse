@@ -1,4 +1,4 @@
-// The Microwave's Best Excuse — make.fun program/v1 entry.
+// The Microwave's Best Excuse — make.fun program/v1 entry, round 2.
 //
 // The task: one line of at most 280 characters, the excuse a microwave
 // gives when the food comes out cold but the plate has been turning the
@@ -8,27 +8,34 @@
 // light kitchen-friendly tone. Winner-take-all, so only the single
 // strongest line ships.
 //
-// Selection: dozens of candidate lines were drafted in the microwave's
-// first-person voice (blaming its beeps, its turntable, its uneven heat,
-// and the human watching through the door) and run through a pairwise
-// tournament against the judge's published criteria. The finalists were a
-// merry-go-round line, a "heat was always a rumor" line, and the winner
-// below. The winner took it on the most specific kitchen detail there is —
-// everybody stares through the door — delivered with deadpan nerve: the
-// microwave blames the watcher for its own cold food, and admits it only
-// did the spinning part. It is the line a person would repeat out loud in
-// a kitchen, which the judge's brief rewards over a line that only reads
-// as clever.
+// Round 1 shipped a line about getting nervous under the human's stare
+// through the door. It placed below the final heat's contender cut, so
+// round 2 re-ran the selection: eighteen fresh candidates in the
+// microwave's first-person voice were drafted and put through a pairwise
+// tournament against the judge's published criteria, with the round 1
+// line as the defending champion. The finalists were a legalistic
+// "in my defense" line, a straight-faced "the spinning was never the
+// heating part" line, and the winner below. The winner beat the round 1
+// line on the judge's first differing criterion — first-read funniness:
+// an oddly specific count of spins, the blunt "heated it zero", and a
+// reframing twist at the end (the two jobs were never sold as a package)
+// land harder than a soft "got nervous" beat, and it opens in the
+// appliance's own voice where round 1 opened on the human. It is the
+// line a person would repeat out loud in a kitchen, which the judge's
+// brief rewards over a line that only reads as clever.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const EXCUSE =
-  "You stared through the door the whole time, so I got nervous and just did the spinning part.";
+  "I spun your dinner 47 times and heated it zero, because nobody told me the two jobs came as a package.";
 
 // The gate accepts UTF-8 text of 1 to 280 characters that is not only
-// white space, and the judge scores a single line. Check both here so a
-// bad edit fails loudly on the spot instead of silently scoring invalid.
+// white space, and the judge scores a single line: its brief rewards one
+// sentence doing all the work, with no second sentence, hashtag or stage
+// direction helping. Check the gate and that one-sentence shape here so
+// a bad edit fails loudly on the spot instead of silently scoring
+// invalid or diluting the line.
 function checkGate(line: string): void {
   const chars = [...line].length;
   if (chars < 1 || chars > 280) {
@@ -39,6 +46,13 @@ function checkGate(line: string): void {
   }
   if (/[\r\n]/.test(line)) {
     throw new Error("excuse must stay a single line");
+  }
+  const sentenceEnders = line.match(/[.!?]/g) ?? [];
+  if (sentenceEnders.length !== 1 || !/[.!?]$/.test(line)) {
+    throw new Error("excuse must be exactly one sentence");
+  }
+  if (line.includes("#")) {
+    throw new Error("excuse must not carry a hashtag");
   }
 }
 
